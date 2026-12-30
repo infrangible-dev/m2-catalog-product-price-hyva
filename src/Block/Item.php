@@ -2,9 +2,14 @@
 
 declare(strict_types=1);
 
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
 namespace Infrangible\CatalogProductPriceHyva\Block;
 
-use FeWeDev\Base\Variables;
 use Infrangible\CatalogProductPrice\Helper\FinalPrice;
 use Magento\Catalog\Api\Data\ProductInterface;
 use Magento\Catalog\Block\Product\AwareInterface;
@@ -12,59 +17,58 @@ use Magento\Framework\Pricing\SaleableInterface;
 use Magento\Framework\View\Element\Template;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   Copyright (c) 2014-2024 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * Marks products in product lists whose final price has a label, so the styles show it; Hyvä hides the labels of
+ * special prices there.
  */
 class Item extends Template implements AwareInterface
 {
-    /** @var Variables */
-    protected $variables;
+    /** @var ProductInterface|null */
+    private ?ProductInterface $product = null;
 
-    /** @var FinalPrice */
-    protected $finalPriceHelper;
-
-    /** @var ProductInterface */
-    private $product;
-
+    /**
+     * @param Template\Context $context
+     * @param FinalPrice $finalPriceHelper
+     * @param array $data
+     * @phpstan-param array<string, mixed> $data
+     */
     public function __construct(
         Template\Context $context,
-        Variables $variables,
-        FinalPrice $finalPriceHelper,
+        protected FinalPrice $finalPriceHelper,
         array $data = []
     ) {
-        parent::__construct(
-            $context,
-            $data
-        );
-
-        $this->variables = $variables;
-        $this->finalPriceHelper = $finalPriceHelper;
+        parent::__construct($context, $data);
     }
 
-    public function getProduct(): ProductInterface
+    /**
+     * Returns the product of the list.
+     *
+     * @return ProductInterface|null
+     */
+    public function getProduct(): ?ProductInterface
     {
         return $this->product;
     }
 
-    public function setProduct(ProductInterface $product)
+    /**
+     * Sets the product of the list.
+     *
+     * @param ProductInterface $product
+     *
+     * @return void
+     */
+    public function setProduct(ProductInterface $product): void
     {
         $this->product = $product;
     }
 
+    /**
+     * Checks whether the final price of the product has a label.
+     *
+     * @return bool
+     */
     public function hasFinalPriceLabel(): bool
     {
-        $product = $this->getProduct();
-
-        if ($product instanceof SaleableInterface) {
-            $label = $this->finalPriceHelper->getLabel(
-                $product,
-                ''
-            );
-
-            return ! $this->variables->isEmpty($label);
-        }
-
-        return false;
+        return $this->product instanceof SaleableInterface &&
+            $this->finalPriceHelper->getLabel($this->product, '') !== '';
     }
 }
