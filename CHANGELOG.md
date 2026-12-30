@@ -22,6 +22,10 @@
 - Labels are added as text, not as HTML.
 - Product lists need no script for every product.
 
+### Fixed
+
+- Product lists keep the configured label when a variant with a special price is selected.
+
 ### Added
 
 - Unit tests.

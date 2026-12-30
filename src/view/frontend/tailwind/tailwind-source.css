@@ -16,6 +16,11 @@
     width: auto;
 }
 
+/* Hyva hides the label, by default "As low as", when a variant with a special price is selected */
+.product-item:has(.catalog-product-price-has-label) .price-box .normal-price .price-label.hidden {
+    display: inline;
+}
+
 .product-item .price-information {
     font-size: 0.875rem;
 }
