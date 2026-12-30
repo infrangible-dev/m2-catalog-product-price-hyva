@@ -2,105 +2,91 @@
 
 declare(strict_types=1);
 
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
 namespace Infrangible\CatalogProductPriceHyva\Block;
 
 use FeWeDev\Base\Json;
 use Infrangible\CatalogProductPrice\Helper\FinalPrice;
 use Infrangible\CatalogProductPrice\Helper\Information;
 use Infrangible\CatalogProductPrice\Helper\OldPrice;
-use Infrangible\Core\Helper\DataObject;
 use Infrangible\Core\Helper\Registry;
 use Magento\Catalog\Model\Product;
 use Magento\Framework\View\Element\Template;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   Copyright (c) 2014-2024 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * The labels, information texts and the information line of the price of the product page, for the JavaScript that
+ * adds them to the price box of Hyvä.
  */
 class Price extends Template
 {
-    /** @var Registry */
-    protected $registryHelper;
-
-    /** @var DataObject */
-    protected $dataObjectHelper;
-
-    /** @var FinalPrice */
-    protected $finalPriceHelper;
-
-    /** @var OldPrice */
-    protected $oldPriceHelper;
-
-    /** @var Information */
-    protected $informationHelper;
-
-    /** @var Json */
-    protected $json;
-
+    /**
+     * @param Template\Context $context
+     * @param Registry $registryHelper
+     * @param FinalPrice $finalPriceHelper
+     * @param OldPrice $oldPriceHelper
+     * @param Information $informationHelper
+     * @param Json $json
+     * @param array $data
+     * @phpstan-param array<string, mixed> $data
+     */
     public function __construct(
         Template\Context $context,
-        Registry $registryHelper,
-        DataObject $dataObjectHelper,
-        FinalPrice $finalPriceHelper,
-        OldPrice $oldPriceHelper,
-        Information $informationHelper,
-        Json $json,
+        protected Registry $registryHelper,
+        protected FinalPrice $finalPriceHelper,
+        protected OldPrice $oldPriceHelper,
+        protected Information $informationHelper,
+        protected Json $json,
         array $data = []
     ) {
-        parent::__construct(
-            $context,
-            $data
-        );
-
-        $this->registryHelper = $registryHelper;
-        $this->dataObjectHelper = $dataObjectHelper;
-        $this->finalPriceHelper = $finalPriceHelper;
-        $this->oldPriceHelper = $oldPriceHelper;
-        $this->informationHelper = $informationHelper;
-        $this->json = $json;
+        parent::__construct($context, $data);
     }
 
-    public function getProductData(): string
+    /**
+     * Returns the product of the page.
+     *
+     * @return Product|null
+     */
+    public function getProduct(): ?Product
+    {
+        $product = $this->registryHelper->registry('product');
+
+        return $product instanceof Product ? $product : null;
+    }
+
+    /**
+     * Returns the labels and texts of the product as JSON, in the format of the option prices of configurable products.
+     *
+     * Labels are plain text, information texts are HTML with the tags that the helper allows.
+     *
+     * @return string
+     */
+    public function getPricesJson(): string
     {
         $product = $this->getProduct();
 
-        $informationPrice = $this->informationHelper->getPrice($product);
+        if ($product === null) {
+            return '{}';
+        }
 
         return $this->json->encode([
-            'finalPrice'  => [
-                'label'       => $this->finalPriceHelper->getLabel(
-                    $product,
-                    ''
-                ),
-                'information' => $this->finalPriceHelper->getInformation($product)
+            'finalPrice'       => [
+                'displayLabel' => $this->finalPriceHelper->getLabel($product, ''),
+                'information'  => $this->finalPriceHelper->getInformation($product)
             ],
-            'oldPrice'    => [
-                'label'       => $this->oldPriceHelper->getLabel(
-                    $product,
-                    ''
-                ),
-                'information' => $this->oldPriceHelper->getInformation($product)
+            'oldPrice'         => [
+                'displayLabel' => $this->oldPriceHelper->getLabel($product, ''),
+                'information'  => $this->oldPriceHelper->getInformation($product)
             ],
-            'information' => [
-                'label'       => $this->informationHelper->getLabel(
-                    $product,
-                    ''
-                ),
-                'price'       => $informationPrice !== null ? $informationPrice->getValue() : null,
-                'information' => $this->informationHelper->getInformation($product)
+            'priceInformation' => [
+                'displayLabel' => $this->informationHelper->getLabel($product, ''),
+                'price'        => $this->informationHelper->getPrice($product)?->getValue(),
+                'information'  => $this->informationHelper->getInformation($product)
             ]
-        ]);
-    }
-
-    public function getProduct(): Product
-    {
-        return $this->dataObjectHelper->getOrSetValueCallback(
-            $this,
-            'product',
-            function () {
-                return $this->registryHelper->registry('product');
-            }
-        );
+        ]) ?? '{}';
     }
 }

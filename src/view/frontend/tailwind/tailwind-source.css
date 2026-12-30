@@ -1,11 +1,48 @@
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2024 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
  */
 
-.product-item .price-box .special-price .price-container .price-label.visible {
-    position: relative;
-    clip: initial;
+/* Hyva shows the labels of special prices in product lists only to screen readers */
+.product-item:has(.catalog-product-price-has-label) .price-box .special-price .price-label {
+    clip: auto;
+    clip-path: none;
+    height: auto;
     margin: 0;
+    overflow: visible;
+    position: static;
+    white-space: normal;
+    width: auto;
+}
+
+.product-item .price-information {
+    font-size: 0.875rem;
+}
+
+.price-box .final-price:has(.catalog-product-price-label) .price-label {
+    display: none;
+}
+
+.catalog-product-price-line {
+    display: block;
+}
+
+.catalog-product-price-line,
+.catalog-product-price-information {
+    font-size: 1.125rem;
+    font-weight: 300;
+}
+
+.price-box .catalog-product-price-line .price {
+    font-size: 1.125rem;
+    font-weight: 300;
+}
+
+.catalog-product-price-label {
+    margin-inline-end: 0.25rem;
+}
+
+.catalog-product-price-information {
+    margin-inline-start: 0.25rem;
 }
