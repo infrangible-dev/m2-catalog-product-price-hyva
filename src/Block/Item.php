@@ -54,11 +54,13 @@ class Item extends Template implements AwareInterface
      *
      * @param ProductInterface $product
      *
-     * @return void
+     * @return $this
      */
-    public function setProduct(ProductInterface $product): void
+    public function setProduct(ProductInterface $product): static
     {
         $this->product = $product;
+
+        return $this;
     }
 
     /**
